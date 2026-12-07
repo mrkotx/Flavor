@@ -1,6 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Flavor</string>
-    <string name="logo_text">Flavor</string>
-    <string name="add_icon">+</string>
-    <string name="add_recipe_desc">test</string>
+    <string name="app_tagline">Cook, curate &amp; share culinary ideas</string>
+    <string name="app_version_label">Version 1.1.0</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_feed">Feed</string>
+    <string name="nav_ai">AI Picks</string>
+    <string name="nav_add">Create</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Categories -->
+    <string name="cat_all">All</string>
+    <string name="cat_breakfast">Breakfast</string>
+    <string name="cat_lunch">Lunch</string>
+    <string name="cat_dinner">Dinner</string>
+    <string name="cat_snack">Snacks</string>
+    <string name="cat_dessert">Desserts</string>
+    <string name="cat_drinks">Drinks</string>
+    <string name="cat_other">Other</string>
+
+    <!-- Difficulty -->
+    <string name="difficulty_label">Difficulty</string>
+    <string name="difficulty_any">Any</string>
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+
+    <!-- Feed & Search & Filters -->
+    <string name="search_hint">Search recipes, ingredients, authors…</string>
+    <string name="filter_sort_cd">Sort and filter</string>
+    <string name="settings_cd">Settings</string>
+    <string name="feed_empty">No recipes match your filters.\nTry adjusting search or add a new recipe!</string>
+    <string name="reset_filters">Reset filters</string>
+    <string name="load_error">Failed to load: %1$s</string>
+    <string name="login_to_save">Sign in to save recipes</string>
+    <string name="saved_to_favorites">Saved to favorites</string>
+    <string name="choose_folder">Choose folder</string>
+    <string name="removed_from_saved">Removed from saved</string>
+    <string name="ingredients_count_fmt">%1$d ingr.</string>
+    <string name="cooking_time_fmt">%1$d min</string>
+    <string name="ai_badge">AI</string>
+    <string name="ai_chef_author">Flavor AI Chef</string>
+
+    <!-- Filter & Sort Bottom Sheet -->
+    <string name="filter_sheet_title">Sort &amp; Filter</string>
+    <string name="sort_by_label">Sort by</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_popular">Most popular</string>
+    <string name="sort_commented">Most commented</string>
+    <string name="sort_quickest">Quickest first</string>
+    <string name="sort_fewest_ingredients">Fewest ingredients</string>
+    <string name="sort_title_az">Title (A–Z)</string>
+
+    <string name="search_scope_label">Search in</string>
+    <string name="scope_all">All fields</string>
+    <string name="scope_title">Title only</string>
+    <string name="scope_ingredients">Ingredients only</string>
+
+    <string name="max_time_label">Max cooking time</string>
+    <string name="time_any">Any</string>
+    <string name="time_15">≤ 15 min</string>
+    <string name="time_30">≤ 30 min</string>
+    <string name="time_60">≤ 60 min</string>
+
+    <string name="extras_label">Quick filters</string>
+    <string name="only_saved_switch">Only saved recipes</string>
+    <string name="few_ingredients_switch">Up to 5 ingredients</string>
+    <string name="apply_filters">Apply</string>
+    <string name="reset_action">Reset</string>
+
+    <!-- Recipe Card & Details -->
+    <string name="loading">Loading…</string>
+    <string name="anonymous">Anonymous</string>
+    <string name="default_user">Chef</string>
+    <string name="back_cd">Back</string>
+    <string name="save_recipe_cd">Save recipe</string>
+    <string name="save_to_folder_cd">Save to folder</string>
+    <string name="recipe_detail_header">Recipe</string>
+    <string name="category_label">Category</string>
+    <string name="recipe_author_label">Author</string>
+    <string name="ingredients_label">Ingredients</string>
+    <string name="instructions_label">Preparation</string>
+    <string name="publish_ai_recipe">Publish to Community</string>
+    <string name="ai_recipe_published">Published to community feed!</string>
+
+    <!-- Comments -->
+    <string name="comments_header_fmt">Comments (%1$d)</string>
+    <string name="add_comment_hint">Write a comment or cooking tip…</string>
+    <string name="send_comment_cd">Post comment</string>
+    <string name="login_to_comment">Sign in to post a comment</string>
+    <string name="empty_comments">No comments yet. Be the first to share your thoughts!</string>
+    <string name="comment_posted">Comment added</string>
+    <string name="delete_comment_title">Delete comment?</string>
+    <string name="delete_comment_message">This comment will be permanently removed.</string>
+    <string name="delete_cd">Delete</string>
+
+    <!-- Add & Edit Recipe -->
+    <string name="new_recipe_title">New Recipe</string>
+    <string name="new_recipe_subtitle">Share your culinary creation with the community</string>
+    <string name="section_basics">Basics</string>
+    <string name="recipe_title_hint">Recipe title</string>
+    <string name="recipe_desc_hint">Short description</string>
+    <string name="select_category_hint">Choose category</string>
+    <string name="cooking_time_minutes_hint">Cooking time (minutes)</string>
+    <string name="ingredients_helper">One ingredient per line</string>
+    <string name="ingredients_example_hint">Example:\n200g flour\n2 eggs\n100ml milk</string>
+    <string name="instructions_helper">Step-by-step preparation guide</string>
+    <string name="instructions_example_hint">Step 1: Preheat the oven…\nStep 2: Mix ingredients…</string>
+    <string name="clear_button">Clear</string>
+    <string name="publish_button">Publish</string>
+    <string name="publishing_button">Publishing…</string>
+    <string name="recipe_added">Recipe published!</string>
+    <string name="auth_required_title">Sign in required</string>
+    <string name="auth_required_message">Please sign in to publish recipes. Open your profile?</string>
+    <string name="sign_in">Sign In</string>
+    <string name="cancel">Cancel</string>
+    <string name="err_enter_title">Enter a recipe title</string>
+    <string name="err_enter_desc">Enter a description</string>
+    <string name="err_enter_ingredients">Enter ingredients</string>
+    <string name="err_enter_instructions">Enter instructions</string>
+
+    <string name="edit_recipe_title">Edit Recipe</string>
+    <string name="delete_button">Delete</string>
+    <string name="save_button">Save</string>
+    <string name="recipe_updated">Recipe updated!</string>
+    <string name="delete_recipe_title">Delete recipe?</string>
+    <string name="delete_recipe_confirm">Are you sure you want to delete "%1$s"?</string>
+    <string name="recipe_deleted">Recipe deleted</string>
+
+    <!-- Saved & Custom Folders -->
+    <string name="saved_title">Saved Recipes</string>
+    <string name="new_folder_button">New Folder</string>
+    <string name="folder_all_saved">All Saved</string>
+    <string name="folder_uncategorized">Uncategorized</string>
+    <string name="filter_in_folder_hint">Filter in this folder…</string>
+    <string name="saved_empty_auth">Sign in to organize and save recipes into custom folders</string>
+    <string name="saved_empty_folder">No recipes in this folder yet.\nTap the folder or heart icon on any recipe to add it!</string>
+    <string name="save_to_folder_title">Save to Folders</string>
+    <string name="keep_in_all_saved">Keep in All Saved</string>
+    <string name="create_folder_title">New Folder</string>
+    <string name="rename_folder_title">Rename Folder</string>
+    <string name="folder_name_hint">Folder name (e.g. Quick Dinners)</string>
+    <string name="choose_emoji_label">Choose icon</string>
+    <string name="create_action">Create</string>
+    <string name="folder_created">Folder created</string>
+    <string name="folder_renamed">Folder updated</string>
+    <string name="folder_deleted">Folder deleted</string>
+    <string name="delete_folder_title">Delete folder?</string>
+    <string name="delete_folder_message">Recipes will remain in All Saved, only the "%1$s" folder will be removed.</string>
+    <string name="folder_options_title">Folder Options</string>
+    <string name="rename_folder_option">Rename / Change Icon</string>
+    <string name="delete_folder_option">Delete Folder</string>
+    <string name="err_folder_name">Enter a folder name</string>
+    <string name="folders_updated">Folders updated</string>
+    <string name="recipes_count_fmt">%1$d recipes</string>
+
+    <!-- AI Collections -->
+    <string name="ai_title">AI Chef Picks</string>
+    <string name="ai_subtitle">Smart themed collections &amp; instant ideas</string>
+    <string name="ai_custom_hint">Ingredients in your fridge or craving (e.g. chicken &amp; 15 min)…</string>
+    <string name="ai_curate_button">Curate</string>
+    <string name="ai_regenerate_cd">Regenerate collection</string>
+    <string name="ai_loading">AI Chef is curating recipes…</string>
+    <string name="ai_chef_tip_prefix">Chef Tip: %1$s</string>
+    <string name="ai_provider_badge_free">Free AI</string>
+    <string name="ai_provider_badge_gemini">Gemini</string>
+    <string name="ai_provider_badge_groq">Groq</string>
+    <string name="ai_provider_badge_openai">OpenAI</string>
+    <string name="ai_error_prefix">AI request failed: %1$s</string>
+    <string name="ai_missing_key">API key is missing for %1$s. Add it in Settings or switch to Free Built-in AI.</string>
+    <string name="ai_empty_prompt">Enter a topic or pick a theme chip above</string>
+    <string name="ai_theme_quick">⚡ Quick 15-Min</string>
+    <string name="ai_theme_protein">💪 High Protein</string>
+    <string name="ai_theme_healthy">🌿 Healthy &amp; Light</string>
+    <string name="ai_theme_budget">💰 Budget Friendly</string>
+    <string name="ai_theme_dessert">🍰 Cozy Desserts</string>
+    <string name="ai_theme_street">🌮 Street Food</string>
+    <string name="ai_rate_limit_title">AI Cooldown — 45 Seconds</string>
+    <string name="ai_rate_limit_message">The built-in free AI allows one new generation every 45 seconds. Wait for the timer below or add your own Gemini / Groq / OpenAI key in Settings for instant requests.</string>
+    <string name="ai_rate_limit_countdown_fmt">Next request available in: %1$d sec</string>
+    <string name="ai_rate_limit_ready">Ready — you can generate now!</string>
+    <string name="ai_rate_limit_got_it">Got it</string>
+    <string name="ai_rate_limit_generate_now">Curate Now</string>
+    <string name="ai_rate_limit_open_settings">API Settings</string>
+
+    <!-- Profile & Auth -->
+    <string name="profile_title">Profile</string>
+    <string name="stat_recipes">Recipes</string>
+    <string name="stat_saved">Saved</string>
+    <string name="stat_folders">Folders</string>
+    <string name="my_recipes_title">My Recipes</string>
+    <string name="profile_empty_recipes">You haven\'t published any recipes yet.\nCreate your first one!</string>
+    <string name="log_out">Log Out</string>
+    <string name="logged_out">Signed out</string>
+    <string name="register">Create Account</string>
+    <string name="auth_welcome_title">Join Flavor</string>
+    <string name="auth_welcome_subtitle">Sign in to publish recipes, organize folders, and join discussions</string>
+    <string name="sign_in_title">Sign In</string>
+    <string name="register_title">Sign Up</string>
+    <string name="nickname_hint">Nickname</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Password</string>
+    <string name="confirm_password_hint">Confirm password</string>
+    <string name="already_have_account">Already have an account? Sign in</string>
+    <string name="no_account_yet">Don\'t have an account? Sign up</string>
+    <string name="sign_up_button">Create Account</string>
+    <string name="err_enter_nickname">Enter a nickname</string>
+    <string name="err_enter_email">Enter an email address</string>
+    <string name="err_enter_password">Enter a password</string>
+    <string name="err_password_length">Password must be at least 6 characters</string>
+    <string name="err_password_mismatch">Passwords do not match</string>
+    <string name="account_created">Account created!</string>
+    <string name="signed_in">Welcome back!</string>
+    <string name="uploading_photo">Uploading photo…</string>
+    <string name="photo_updated">Profile photo updated!</string>
+    <string name="photo_upload_error">Photo upload failed: %1$s</string>
+    <string name="error_fmt">Error: %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance_section">Appearance &amp; Language</string>
+    <string name="settings_language_label">App Language</string>
+    <string name="lang_system">System</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ru">Русский</string>
+    <string name="settings_theme_label">Color Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_animations">Enhanced animations</string>
+    <string name="settings_animations_desc">Smooth transitions, card stagger &amp; heart bounces</string>
+    <string name="settings_compact_cards">Compact recipe cards</string>
+    <string name="settings_compact_cards_desc">Show tighter cards without long previews</string>
+
+    <string name="settings_ai_section">AI Chef API</string>
+    <string name="settings_ai_provider_label">AI Provider</string>
+    <string name="provider_free">Free Built-in (No Key)</string>
+    <string name="provider_gemini">Google Gemini API</string>
+    <string name="provider_groq">Groq API</string>
+    <string name="provider_openai">OpenAI / Custom</string>
+    <string name="settings_ai_free_note">Works immediately without any API key using Pollinations free endpoint.</string>
+    <string name="settings_api_key_hint">API Key</string>
+    <string name="settings_model_hint">Model ID</string>
+    <string name="settings_custom_url_hint">Chat Completions Endpoint URL</string>
+    <string name="save_ai_config">Save AI Settings</string>
+    <string name="test_ai_connection">Test Connection</string>
+    <string name="testing_connection">Testing…</string>
+    <string name="ai_config_saved">AI settings saved</string>
+    <string name="ai_test_success">Connected! Response received from %1$s</string>
+    <string name="ai_test_failed">Connection failed: %1$s</string>
+    <string name="clear_ai_cache">Clear AI Cache</string>
+    <string name="ai_cache_cleared">AI collections cache cleared</string>
+
+    <string name="settings_account_section">Account &amp; Storage</string>
+    <string name="change_nickname">Change Nickname</string>
+    <string name="nickname_updated">Nickname updated</string>
+    <string name="reset_password">Send Password Reset Email</string>
+    <string name="reset_email_sent">Password reset email sent to %1$s</string>
+    <string name="clear_image_cache">Clear Image Cache</string>
+    <string name="image_cache_cleared">Image cache cleared</string>
+
+    <string name="settings_about_section">About Flavor</string>
+    <string name="generic_error">Something went wrong</string>
 </resources>

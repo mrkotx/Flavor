@@ -7,32 +7,37 @@ import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
+
+import com.example.Flavor.Models.Recipe;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import java.util.HashMap;
-import java.util.Map;
 
+/**
+ * Screen for authoring and publishing a new recipe with category, cooking time, and difficulty.
+ */
 public class AddFragment extends Fragment {
 
-    private TextInputEditText titleInput, descriptionInput, ingredientsInput, instructionsInput;
+    private TextInputEditText titleInput, descriptionInput, cookingTimeInput, ingredientsInput, instructionsInput;
     private MaterialButton saveButton, cancelButton;
     private AutoCompleteTextView categorySpinner;
+    private ChipGroup difficultyChipGroup;
 
-    private String selectedCategory = "Все";
-
-    private final String[] categories = {"Все", "Завтрак", "Обед", "Ужин", "Перекус"};
+    private String[] categoryIds;
+    private String selectedCategoryId;
 
     private FirebaseAuth auth;
     private DatabaseReference recipesRef;
-    private FirebaseUser currentUser;
 
     @Nullable
     @Override
@@ -42,16 +47,17 @@ public class AddFragment extends Fragment {
 
         titleInput = view.findViewById(R.id.titleInput);
         descriptionInput = view.findViewById(R.id.descriptionInput);
+        cookingTimeInput = view.findViewById(R.id.cookingTimeInput);
         ingredientsInput = view.findViewById(R.id.ingredientsInput);
         instructionsInput = view.findViewById(R.id.instructionsInput);
         saveButton = view.findViewById(R.id.saveButton);
         cancelButton = view.findViewById(R.id.cancelButton);
         categorySpinner = view.findViewById(R.id.categorySpinner);
+        difficultyChipGroup = view.findViewById(R.id.addDifficultyChipGroup);
 
         setupCategorySpinner();
 
         auth = FirebaseAuth.getInstance();
-        currentUser = auth.getCurrentUser();
         recipesRef = FirebaseDatabase.getInstance().getReference("Recipes");
 
         saveButton.setOnClickListener(v -> checkAuthAndSave());
@@ -61,124 +67,149 @@ public class AddFragment extends Fragment {
     }
 
     private void setupCategorySpinner() {
+        categoryIds = CategoryHelper.getSelectableCategoryIds();
+        String[] displayNames = new String[categoryIds.length];
+        for (int i = 0; i < categoryIds.length; i++) {
+            displayNames[i] = CategoryHelper.getDisplayName(requireContext(), categoryIds[i]);
+        }
+        selectedCategoryId = categoryIds[0];
+
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                getContext(),
+                requireContext(),
                 android.R.layout.simple_dropdown_item_1line,
-                categories
+                displayNames
         );
-
         categorySpinner.setAdapter(adapter);
-        categorySpinner.setText(categories[0], false);
+        categorySpinner.setText(displayNames[0], false);
+        categorySpinner.setOnItemClickListener((parent, v, position, id) ->
+                selectedCategoryId = categoryIds[position]);
+    }
 
-        categorySpinner.setOnItemClickListener((parent, view, position, id) -> {
-            selectedCategory = categories[position];
-        });
+    private String getSelectedDifficulty() {
+        int checkedId = difficultyChipGroup.getCheckedChipId();
+        if (checkedId == R.id.chipAddDiffMedium) return "medium";
+        if (checkedId == R.id.chipAddDiffHard) return "hard";
+        return "easy";
     }
 
     private void checkAuthAndSave() {
-        currentUser = auth.getCurrentUser();
-
+        FirebaseUser currentUser = auth.getCurrentUser();
         if (currentUser == null) {
             showAuthRequiredDialog();
         } else {
-            saveRecipeToFirebase();
+            saveRecipeToFirebase(currentUser);
         }
     }
 
     private void showAuthRequiredDialog() {
-        androidx.appcompat.app.AlertDialog.Builder dialog =
-                new androidx.appcompat.app.AlertDialog.Builder(getContext());
-        dialog.setTitle("Требуется авторизация");
-        dialog.setMessage("Чтобы добавить рецепт, нужно войти в аккаунт. Перейти в профиль?");
-        dialog.setPositiveButton("Войти", (dialogInterface, i) -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).showProfileFragment();
-            }
-        });
-        dialog.setNegativeButton("Отмена", null);
-        dialog.show();
-    }
-    private void cancel(){
-
+        new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.auth_required_title)
+                .setMessage(R.string.auth_required_message)
+                .setPositiveButton(R.string.sign_in, (d, i) -> {
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).showProfileFragment();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
-    private void saveRecipeToFirebase() {
-        String title = titleInput.getText().toString().trim();
-        String description = descriptionInput.getText().toString().trim();
-        String ingredients = ingredientsInput.getText().toString().trim();
-        String instructions = instructionsInput.getText().toString().trim();
+    private void saveRecipeToFirebase(FirebaseUser currentUser) {
+        String title = getText(titleInput);
+        String description = getText(descriptionInput);
+        String ingredients = getText(ingredientsInput);
+        String instructions = getText(instructionsInput);
+        String timeStr = getText(cookingTimeInput);
 
         if (title.isEmpty()) {
-            titleInput.setError("Введите название рецепта");
+            titleInput.setError(getString(R.string.err_enter_title));
             titleInput.requestFocus();
             return;
         }
-
         if (description.isEmpty()) {
-            descriptionInput.setError("Введите описание");
+            descriptionInput.setError(getString(R.string.err_enter_desc));
             descriptionInput.requestFocus();
             return;
         }
-
         if (ingredients.isEmpty()) {
-            ingredientsInput.setError("Введите ингредиенты");
+            ingredientsInput.setError(getString(R.string.err_enter_ingredients));
             ingredientsInput.requestFocus();
             return;
         }
-
         if (instructions.isEmpty()) {
-            instructionsInput.setError("Введите инструкцию");
+            instructionsInput.setError(getString(R.string.err_enter_instructions));
             instructionsInput.requestFocus();
             return;
         }
 
+        int cookingMinutes = 0;
+        if (!timeStr.isEmpty()) {
+            try {
+                cookingMinutes = Integer.parseInt(timeStr);
+            } catch (NumberFormatException ignored) {
+                cookingMinutes = 0;
+            }
+        }
+
         saveButton.setEnabled(false);
-        saveButton.setText("Сохранение...");
+        saveButton.setText(R.string.publishing_button);
 
         String recipeId = recipesRef.push().getKey();
-        String userId = currentUser.getUid();
-        String userEmail = currentUser.getEmail();
-        long timestamp = System.currentTimeMillis();
-
-        Map<String, Object> recipe = new HashMap<>();
-        recipe.put("id", recipeId);
-        recipe.put("title", title);
-        recipe.put("description", description);
-        recipe.put("ingredients", ingredients);
-        recipe.put("instructions", instructions);
-        recipe.put("categoryId", selectedCategory);
-        recipe.put("userId", userId);
-        recipe.put("userEmail", userEmail);
-        recipe.put("timestamp", timestamp);
-
-        if (recipeId != null) {
-            recipesRef.child(recipeId).setValue(recipe)
-                    .addOnSuccessListener(aVoid -> {
-                        saveButton.setEnabled(true);
-                        saveButton.setText("Опубликовать");
-                        Toast.makeText(getContext(), "Рецепт добавлен!", Toast.LENGTH_SHORT).show();
-                        clearForm();
-
-                        if (getActivity() instanceof MainActivity) {
-                            ((MainActivity) getActivity()).refreshFeed();
-                        }
-                    })
-                    .addOnFailureListener(e -> {
-                        saveButton.setEnabled(true);
-                        saveButton.setText("Опубликовать");
-                        Snackbar.make(getView(), "Ошибка: " + e.getMessage(), Snackbar.LENGTH_SHORT).show();
-                    });
+        if (recipeId == null) {
+            saveButton.setEnabled(true);
+            saveButton.setText(R.string.publish_button);
+            return;
         }
+
+        Recipe recipe = new Recipe(
+                title,
+                description,
+                ingredients,
+                instructions,
+                selectedCategoryId,
+                currentUser.getUid(),
+                currentUser.getEmail()
+        );
+        recipe.setId(recipeId);
+        recipe.setCookingTimeMinutes(cookingMinutes);
+        recipe.setDifficulty(getSelectedDifficulty());
+
+        recipesRef.child(recipeId).setValue(recipe.toMap())
+                .addOnSuccessListener(aVoid -> {
+                    if (!isAdded()) return;
+                    saveButton.setEnabled(true);
+                    saveButton.setText(R.string.publish_button);
+                    Toast.makeText(getContext(), R.string.recipe_added, Toast.LENGTH_SHORT).show();
+                    clearForm();
+                    if (getActivity() instanceof MainActivity) {
+                        ((MainActivity) getActivity()).refreshFeed();
+                    }
+                })
+                .addOnFailureListener(e -> {
+                    if (!isAdded()) return;
+                    saveButton.setEnabled(true);
+                    saveButton.setText(R.string.publish_button);
+                    if (getView() != null) {
+                        Snackbar.make(getView(), getString(R.string.error_fmt, e.getMessage()), Snackbar.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private String getText(TextInputEditText input) {
+        return input.getText() != null ? input.getText().toString().trim() : "";
     }
 
     private void clearForm() {
         titleInput.setText("");
         descriptionInput.setText("");
+        cookingTimeInput.setText("");
         ingredientsInput.setText("");
         instructionsInput.setText("");
-        categorySpinner.setText(categories[0], false);
-        selectedCategory = categories[0];
+        difficultyChipGroup.check(R.id.chipAddDiffEasy);
+        if (categoryIds != null && categoryIds.length > 0) {
+            selectedCategoryId = categoryIds[0];
+            categorySpinner.setText(CategoryHelper.getDisplayName(requireContext(), selectedCategoryId), false);
+        }
         titleInput.requestFocus();
     }
-
 }

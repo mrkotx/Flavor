@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -14,103 +14,161 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Редактировать рецепт"
-            android:textSize="22sp"
-            android:textStyle="bold"
+            android:layout_marginBottom="18dp"
+            android:text="@string/edit_recipe_title"
             android:textColor="@color/text_primary"
-            android:layout_marginBottom="20dp" />
+            android:textSize="22sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:hintTextColor="@color/text_muted"
-            app:boxStrokeColor="@color/inactive_button"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+            android:layout_marginBottom="14dp"
+            app:boxStrokeColor="@color/active_button"
+            app:hintTextColor="@color/text_muted">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:hint="@string/recipe_title_hint"
                 android:inputType="textCapSentences"
                 android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:hint="Название рецепта" />
+                android:textColorHint="@color/text_muted" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:hintTextColor="@color/text_muted"
-            app:boxStrokeColor="@color/inactive_button"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+            android:layout_marginBottom="14dp"
+            app:boxStrokeColor="@color/active_button"
+            app:hintTextColor="@color/text_muted">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editDescription"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
+                android:hint="@string/recipe_desc_hint"
+                android:inputType="textMultiLine|textCapSentences"
                 android:maxLines="3"
                 android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:hint="Краткое описание" />
+                android:textColorHint="@color/text_muted" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Категория -->
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+            android:layout_marginBottom="14dp"
+            app:boxStrokeColor="@color/active_button">
 
             <AutoCompleteTextView
                 android:id="@+id/editCategory"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:hint="@string/category_label"
                 android:inputType="none"
-                android:hint="Категория"
-                android:textSize="16sp"
-                android:padding="12dp" />
-
+                android:padding="12dp"
+                android:textColor="@color/text_primary"
+                android:textSize="16sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            app:hintTextColor="@color/text_muted"
-            app:boxStrokeColor="@color/inactive_button"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+            android:layout_marginBottom="14dp"
+            app:boxStrokeColor="@color/active_button"
+            app:hintTextColor="@color/text_muted">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/editCookingTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/cooking_time_minutes_hint"
+                android:inputType="number"
+                android:maxLength="4"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            android:text="@string/difficulty_label"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/editDifficultyChipGroup"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEditDiffEasy"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/difficulty_easy" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEditDiffMedium"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/difficulty_medium" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipEditDiffHard"
+                style="@style/Widget.Material3.Chip.Filter"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/difficulty_hard" />
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            app:boxStrokeColor="@color/active_button"
+            app:hintTextColor="@color/text_muted">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editIngredients"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
+                android:hint="@string/ingredients_label"
+                android:inputType="textMultiLine|textCapSentences"
                 android:minLines="4"
                 android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:hint="Ингредиенты" />
+                android:textColorHint="@color/text_muted" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            app:hintTextColor="@color/text_muted"
-            app:boxStrokeColor="@color/inactive_button"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+            android:layout_marginBottom="20dp"
+            app:boxStrokeColor="@color/active_button"
+            app:hintTextColor="@color/text_muted">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/editInstructions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="textMultiLine"
+                android:hint="@string/instructions_label"
+                android:inputType="textMultiLine|textCapSentences"
                 android:minLines="5"
                 android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:hint="Приготовление" />
+                android:textColorHint="@color/text_muted" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
@@ -122,12 +180,12 @@
                 android:id="@+id/deleteButton"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
-                android:layout_weight="1"
                 android:layout_marginEnd="8dp"
-                android:text="Удалить"
+                android:layout_weight="1"
+                android:text="@string/delete_button"
                 android:textAllCaps="false"
-                android:textSize="15sp"
                 android:textColor="@color/white"
+                android:textSize="15sp"
                 app:backgroundTint="@color/error"
                 app:cornerRadius="16dp" />
 
@@ -135,15 +193,15 @@
                 android:id="@+id/saveEditButton"
                 android:layout_width="0dp"
                 android:layout_height="52dp"
-                android:layout_weight="1"
                 android:layout_marginStart="8dp"
-                android:text="Сохранить"
+                android:layout_weight="1"
+                android:text="@string/save_button"
                 android:textAllCaps="false"
-                android:textSize="15sp"
                 android:textColor="@color/white"
+                android:textSize="15sp"
                 app:backgroundTint="@color/active_button"
                 app:cornerRadius="16dp" />
         </LinearLayout>
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

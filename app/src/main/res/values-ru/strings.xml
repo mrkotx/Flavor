@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flavor</string>
+    <string name="app_tagline">Готовьте, собирайте папки и делитесь идеями</string>
+    <string name="app_version_label">Версия 1.1.0</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_feed">Лента</string>
+    <string name="nav_ai">ИИ-подборки</string>
+    <string name="nav_add">Создать</string>
+    <string name="nav_saved">Папки</string>
+    <string name="nav_profile">Профиль</string>
+
+    <!-- Categories -->
+    <string name="cat_all">Все</string>
+    <string name="cat_breakfast">Завтрак</string>
+    <string name="cat_lunch">Обед</string>
+    <string name="cat_dinner">Ужин</string>
+    <string name="cat_snack">Перекус</string>
+    <string name="cat_dessert">Десерты</string>
+    <string name="cat_drinks">Напитки</string>
+    <string name="cat_other">Другое</string>
+
+    <!-- Difficulty -->
+    <string name="difficulty_label">Сложность</string>
+    <string name="difficulty_any">Любая</string>
+    <string name="difficulty_easy">Легко</string>
+    <string name="difficulty_medium">Средне</string>
+    <string name="difficulty_hard">Сложно</string>
+
+    <!-- Feed & Search & Filters -->
+    <string name="search_hint">Поиск рецептов, ингредиентов, авторов…</string>
+    <string name="filter_sort_cd">Сортировка и фильтры</string>
+    <string name="settings_cd">Настройки</string>
+    <string name="feed_empty">Ничего не найдено.\nИзмените фильтры или добавьте первый рецепт!</string>
+    <string name="reset_filters">Сбросить фильтры</string>
+    <string name="load_error">Ошибка загрузки: %1$s</string>
+    <string name="login_to_save">Войдите в аккаунт, чтобы сохранять рецепты</string>
+    <string name="saved_to_favorites">Сохранено в избранное</string>
+    <string name="choose_folder">Выбрать папку</string>
+    <string name="removed_from_saved">Удалено из сохранённого</string>
+    <string name="ingredients_count_fmt">%1$d ингр.</string>
+    <string name="cooking_time_fmt">%1$d мин</string>
+    <string name="ai_badge">ИИ</string>
+    <string name="ai_chef_author">ИИ-шеф Flavor</string>
+
+    <!-- Filter & Sort Bottom Sheet -->
+    <string name="filter_sheet_title">Сортировка и фильтры</string>
+    <string name="sort_by_label">Сортировать</string>
+    <string name="sort_newest">Сначала новые</string>
+    <string name="sort_oldest">Сначала старые</string>
+    <string name="sort_popular">Популярные</string>
+    <string name="sort_commented">Обсуждаемые</string>
+    <string name="sort_quickest">Самые быстрые</string>
+    <string name="sort_fewest_ingredients">Меньше ингредиентов</string>
+    <string name="sort_title_az">По алфавиту (А–Я)</string>
+
+    <string name="search_scope_label">Где искать</string>
+    <string name="scope_all">Везде</string>
+    <string name="scope_title">Только название</string>
+    <string name="scope_ingredients">Только ингредиенты</string>
+
+    <string name="max_time_label">Время готовки до</string>
+    <string name="time_any">Любое</string>
+    <string name="time_15">≤ 15 мин</string>
+    <string name="time_30">≤ 30 мин</string>
+    <string name="time_60">≤ 60 мин</string>
+
+    <string name="extras_label">Дополнительно</string>
+    <string name="only_saved_switch">Только сохранённые</string>
+    <string name="few_ingredients_switch">До 5 ингредиентов</string>
+    <string name="apply_filters">Применить</string>
+    <string name="reset_action">Сброс</string>
+
+    <!-- Recipe Card & Details -->
+    <string name="loading">Загрузка…</string>
+    <string name="anonymous">Аноним</string>
+    <string name="default_user">Кулинар</string>
+    <string name="back_cd">Назад</string>
+    <string name="save_recipe_cd">Сохранить рецепт</string>
+    <string name="save_to_folder_cd">Сохранить в папку</string>
+    <string name="recipe_detail_header">Рецепт</string>
+    <string name="category_label">Категория</string>
+    <string name="recipe_author_label">Автор рецепта</string>
+    <string name="ingredients_label">Ингредиенты</string>
+    <string name="instructions_label">Приготовление</string>
+    <string name="publish_ai_recipe">Опубликовать в общую ленту</string>
+    <string name="ai_recipe_published">Рецепт опубликован в ленту!</string>
+
+    <!-- Comments -->
+    <string name="comments_header_fmt">Комментарии (%1$d)</string>
+    <string name="add_comment_hint">Оставьте комментарий или совет…</string>
+    <string name="send_comment_cd">Отправить комментарий</string>
+    <string name="login_to_comment">Войдите в аккаунт, чтобы комментировать</string>
+    <string name="empty_comments">Комментариев пока нет. Будьте первым!</string>
+    <string name="comment_posted">Комментарий добавлен</string>
+    <string name="delete_comment_title">Удалить комментарий?</string>
+    <string name="delete_comment_message">Комментарий будет удалён безвозвратно.</string>
+    <string name="delete_cd">Удалить</string>
+
+    <!-- Add & Edit Recipe -->
+    <string name="new_recipe_title">Новый рецепт</string>
+    <string name="new_recipe_subtitle">Поделитесь своим кулинарным творением</string>
+    <string name="section_basics">Основное</string>
+    <string name="recipe_title_hint">Название рецепта</string>
+    <string name="recipe_desc_hint">Краткое описание блюда</string>
+    <string name="select_category_hint">Выберите категорию</string>
+    <string name="cooking_time_minutes_hint">Время готовки (минуты)</string>
+    <string name="ingredients_helper">Каждый ингредиент с новой строки</string>
+    <string name="ingredients_example_hint">Например:\n200г муки\n2 яйца\n100мл молока</string>
+    <string name="instructions_helper">Пошаговое описание процесса</string>
+    <string name="instructions_example_hint">Шаг 1: Разогрейте духовку…\nШаг 2: Смешайте ингредиенты…</string>
+    <string name="clear_button">Очистить</string>
+    <string name="publish_button">Опубликовать</string>
+    <string name="publishing_button">Публикация…</string>
+    <string name="recipe_added">Рецепт добавлен!</string>
+    <string name="auth_required_title">Требуется авторизация</string>
+    <string name="auth_required_message">Чтобы добавить рецепт, нужно войти в аккаунт. Перейти в профиль?</string>
+    <string name="sign_in">Войти</string>
+    <string name="cancel">Отмена</string>
+    <string name="err_enter_title">Введите название рецепта</string>
+    <string name="err_enter_desc">Введите описание</string>
+    <string name="err_enter_ingredients">Введите ингредиенты</string>
+    <string name="err_enter_instructions">Введите инструкцию</string>
+
+    <string name="edit_recipe_title">Редактировать рецепт</string>
+    <string name="delete_button">Удалить</string>
+    <string name="save_button">Сохранить</string>
+    <string name="recipe_updated">Рецепт обновлён!</string>
+    <string name="delete_recipe_title">Удалить рецепт?</string>
+    <string name="delete_recipe_confirm">Вы уверены, что хотите удалить «%1$s»?</string>
+    <string name="recipe_deleted">Рецепт удалён</string>
+
+    <!-- Saved & Custom Folders -->
+    <string name="saved_title">Сохранённые рецепты</string>
+    <string name="new_folder_button">Новая папка</string>
+    <string name="folder_all_saved">Все сохранённые</string>
+    <string name="folder_uncategorized">Без папки</string>
+    <string name="filter_in_folder_hint">Поиск в этой папке…</string>
+    <string name="saved_empty_auth">Войдите в аккаунт, чтобы сохранять рецепты по папкам</string>
+    <string name="saved_empty_folder">В этой папке пока пусто.\nНажмите на иконку папки или сердечко на рецепте!</string>
+    <string name="save_to_folder_title">Сохранить в папки</string>
+    <string name="keep_in_all_saved">Хранить в «Все сохранённые»</string>
+    <string name="create_folder_title">Новая папка</string>
+    <string name="rename_folder_title">Изменить папку</string>
+    <string name="folder_name_hint">Название папки (напр. Быстрые ужины)</string>
+    <string name="choose_emoji_label">Выберите значок</string>
+    <string name="create_action">Создать</string>
+    <string name="folder_created">Папка создана</string>
+    <string name="folder_renamed">Папка обновлена</string>
+    <string name="folder_deleted">Папка удалена</string>
+    <string name="delete_folder_title">Удалить папку?</string>
+    <string name="delete_folder_message">Рецепты останутся во «Все сохранённые», удалится только папка «%1$s».</string>
+    <string name="folder_options_title">Действия с папкой</string>
+    <string name="rename_folder_option">Переименовать / Значок</string>
+    <string name="delete_folder_option">Удалить папку</string>
+    <string name="err_folder_name">Введите название папки</string>
+    <string name="folders_updated">Папки обновлены</string>
+    <string name="recipes_count_fmt">%1$d рец.</string>
+
+    <!-- AI Collections -->
+    <string name="ai_title">ИИ-подборки</string>
+    <string name="ai_subtitle">Умные тематические подборки и быстрые идеи</string>
+    <string name="ai_custom_hint">Что есть в холодильнике или настроение (напр. курица за 15 мин)…</string>
+    <string name="ai_curate_button">Подобрать</string>
+    <string name="ai_regenerate_cd">Обновить подборку</string>
+    <string name="ai_loading">ИИ-шеф собирает рецепты…</string>
+    <string name="ai_chef_tip_prefix">Совет шефа: %1$s</string>
+    <string name="ai_provider_badge_free">Бесплатный ИИ</string>
+    <string name="ai_provider_badge_gemini">Gemini</string>
+    <string name="ai_provider_badge_groq">Groq</string>
+    <string name="ai_provider_badge_openai">OpenAI</string>
+    <string name="ai_error_prefix">Ошибка ИИ: %1$s</string>
+    <string name="ai_missing_key">Не указан API-ключ для %1$s. Добавьте его в Настройках или выберите встроенный бесплатный ИИ.</string>
+    <string name="ai_empty_prompt">Введите запрос или выберите готовую тему выше</string>
+    <string name="ai_theme_quick">⚡ За 15 минут</string>
+    <string name="ai_theme_protein">💪 Больше белка</string>
+    <string name="ai_theme_healthy">🌿 Полезно и легко</string>
+    <string name="ai_theme_budget">💰 Бюджетно</string>
+    <string name="ai_theme_dessert">🍰 Уютные десерты</string>
+    <string name="ai_theme_street">🌮 Стритфуд</string>
+    <string name="ai_rate_limit_title">Лимит ИИ — 45 секунд</string>
+    <string name="ai_rate_limit_message">Встроенный бесплатный ИИ позволяет отправлять новый запрос раз в 45 секунд. Дождитесь окончания таймера или добавьте свой ключ Gemini / Groq / OpenAI в Настройках для генерации без ожидания.</string>
+    <string name="ai_rate_limit_countdown_fmt">До следующего запроса: %1$d сек.</string>
+    <string name="ai_rate_limit_ready">Лимит снят — можно генерировать!</string>
+    <string name="ai_rate_limit_got_it">Понятно</string>
+    <string name="ai_rate_limit_generate_now">Подобрать сейчас</string>
+    <string name="ai_rate_limit_open_settings">Настройки API</string>
+
+    <!-- Profile & Auth -->
+    <string name="profile_title">Профиль</string>
+    <string name="stat_recipes">Рецепты</string>
+    <string name="stat_saved">Избранное</string>
+    <string name="stat_folders">Папки</string>
+    <string name="my_recipes_title">Мои рецепты</string>
+    <string name="profile_empty_recipes">У вас пока нет рецептов.\nДобавьте первый рецепт!</string>
+    <string name="log_out">Выйти</string>
+    <string name="logged_out">Вы вышли из аккаунта</string>
+    <string name="register">Регистрация</string>
+    <string name="auth_welcome_title">Добро пожаловать</string>
+    <string name="auth_welcome_subtitle">Войдите, чтобы публиковать рецепты, создавать папки и оставлять комментарии</string>
+    <string name="sign_in_title">Войти в аккаунт</string>
+    <string name="register_title">Регистрация</string>
+    <string name="nickname_hint">Никнейм</string>
+    <string name="email_hint">Email</string>
+    <string name="password_hint">Пароль</string>
+    <string name="confirm_password_hint">Подтвердите пароль</string>
+    <string name="already_have_account">Уже есть аккаунт? Войти</string>
+    <string name="no_account_yet">У меня нет аккаунта</string>
+    <string name="sign_up_button">Зарегистрироваться</string>
+    <string name="err_enter_nickname">Введите никнейм</string>
+    <string name="err_enter_email">Введите почту</string>
+    <string name="err_enter_password">Введите пароль</string>
+    <string name="err_password_length">Пароль не менее 6 символов</string>
+    <string name="err_password_mismatch">Пароли не совпадают</string>
+    <string name="account_created">Аккаунт создан!</string>
+    <string name="signed_in">Вход выполнен!</string>
+    <string name="uploading_photo">Загрузка фото…</string>
+    <string name="photo_updated">Фото профиля обновлено!</string>
+    <string name="photo_upload_error">Ошибка загрузки фото: %1$s</string>
+    <string name="error_fmt">Ошибка: %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_appearance_section">Оформление и язык</string>
+    <string name="settings_language_label">Язык приложения</string>
+    <string name="lang_system">Системный</string>
+    <string name="lang_en">English</string>
+    <string name="lang_ru">Русский</string>
+    <string name="settings_theme_label">Тема оформления</string>
+    <string name="theme_system">Система</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="settings_animations">Плавные анимации</string>
+    <string name="settings_animations_desc">Плавные переходы, каскад карточек и отклик</string>
+    <string name="settings_compact_cards">Компактные карточки</string>
+    <string name="settings_compact_cards_desc">Скрывать длинное описание в ленте</string>
+
+    <string name="settings_ai_section">API для ИИ-подборок</string>
+    <string name="settings_ai_provider_label">Провайдер ИИ</string>
+    <string name="provider_free">Встроенный (без ключа)</string>
+    <string name="provider_gemini">Google Gemini API</string>
+    <string name="provider_groq">Groq API</string>
+    <string name="provider_openai">OpenAI / Свой URL</string>
+    <string name="settings_ai_free_note">Работает сразу без API-ключа через бесплатный эндпоинт Pollinations.</string>
+    <string name="settings_api_key_hint">API-ключ</string>
+    <string name="settings_model_hint">Модель</string>
+    <string name="settings_custom_url_hint">URL Chat Completions</string>
+    <string name="save_ai_config">Сохранить ИИ</string>
+    <string name="test_ai_connection">Проверить</string>
+    <string name="testing_connection">Проверка…</string>
+    <string name="ai_config_saved">Настройки ИИ сохранены</string>
+    <string name="ai_test_success">Успешно! Ответ получен от %1$s</string>
+    <string name="ai_test_failed">Ошибка подключения: %1$s</string>
+    <string name="clear_ai_cache">Очистить кэш ИИ</string>
+    <string name="ai_cache_cleared">Кэш ИИ-подборок очищен</string>
+
+    <string name="settings_account_section">Аккаунт и память</string>
+    <string name="change_nickname">Изменить никнейм</string>
+    <string name="nickname_updated">Никнейм обновлён</string>
+    <string name="reset_password">Сброс пароля на почту</string>
+    <string name="reset_email_sent">Письмо для сброса отправлено на %1$s</string>
+    <string name="clear_image_cache">Очистить кэш фото</string>
+    <string name="image_cache_cleared">Кэш изображений очищен</string>
+
+    <string name="settings_about_section">О приложении</string>
+    <string name="generic_error">Произошла ошибка</string>
+</resources>
