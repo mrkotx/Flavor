@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -18,37 +18,39 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingStart="24dp"
+            android:paddingTop="20dp"
             android:paddingEnd="24dp"
-            android:paddingTop="28dp"
-            android:paddingBottom="20dp">
+            android:paddingBottom="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Новый рецепт"
-                android:textSize="30sp"
-                android:textStyle="bold"
-                android:textColor="@color/text_primary" />
+                android:text="@string/new_recipe_title"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="Поделитесь своим кулинарным творением"
-                android:textSize="14sp"
-                android:textColor="@color/text_muted" />
+                android:text="@string/new_recipe_subtitle"
+                android:textColor="@color/text_muted"
+                android:textSize="14sp" />
         </LinearLayout>
 
         <!-- Main card -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/surface"
             app:cardCornerRadius="20dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            app:cardElevation="3dp"
+            app:strokeColor="@color/border_light"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -56,74 +58,76 @@
                 android:orientation="vertical"
                 android:padding="20dp">
 
-                <!-- Section label -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Основное"
-                    android:textSize="13sp"
+                    android:layout_marginBottom="12dp"
+                    android:letterSpacing="0.08"
+                    android:text="@string/section_basics"
                     android:textAllCaps="true"
-                    android:letterSpacing="0.1"
                     android:textColor="@color/text_muted"
-                    android:layout_marginBottom="12dp" />
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    app:hintTextColor="@color/text_secondary"
+                    android:layout_marginBottom="14dp"
+                    app:boxBackgroundColor="@color/surface_soft"
                     app:boxStrokeColor="@color/active_button"
                     app:boxStrokeWidth="1.5dp"
-                    app:boxBackgroundColor="@color/surface_soft"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                    app:hintTextColor="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/titleInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:hint="@string/recipe_title_hint"
                         android:inputType="textCapSentences"
                         android:textColor="@color/text_primary"
                         android:textColorHint="@color/text_muted"
-                        android:textSize="16sp"
-                        android:hint="Название рецепта" />
+                        android:textSize="16sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:hintTextColor="@color/text_secondary"
+                    app:boxBackgroundColor="@color/surface_soft"
                     app:boxStrokeColor="@color/active_button"
                     app:boxStrokeWidth="1.5dp"
-                    app:boxBackgroundColor="@color/surface_soft"
                     app:counterEnabled="true"
                     app:counterMaxLength="200"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                    app:hintTextColor="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/descriptionInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textMultiLine"
-                        android:maxLines="4"
+                        android:hint="@string/recipe_desc_hint"
+                        android:inputType="textMultiLine|textCapSentences"
                         android:maxLength="200"
+                        android:maxLines="4"
                         android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:hint="Краткое описание блюда" />
+                        android:textColorHint="@color/text_muted" />
                 </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
-        <!-- Category card -->
-        <androidx.cardview.widget.CardView
+        <!-- Category, Time & Difficulty card -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/surface"
             app:cardCornerRadius="20dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            app:cardElevation="3dp"
+            app:strokeColor="@color/border_light"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -134,53 +138,120 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="12dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="12dp">
+                    android:orientation="horizontal">
 
                     <View
                         android:layout_width="4dp"
                         android:layout_height="20dp"
-                        android:background="@color/active_button"
-                        android:layout_marginEnd="10dp" />
+                        android:layout_marginEnd="10dp"
+                        android:background="@color/active_button" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Категория"
+                        android:text="@string/category_label"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
+                        android:textStyle="bold" />
                 </LinearLayout>
 
-                <!-- Spinner вместо кнопок -->
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+                    android:layout_marginBottom="14dp"
+                    app:boxBackgroundColor="@color/surface_soft"
+                    app:boxStrokeColor="@color/active_button">
 
                     <AutoCompleteTextView
                         android:id="@+id/categorySpinner"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:hint="@string/select_category_hint"
                         android:inputType="none"
-                        android:hint="Выберите категорию"
-                        android:textSize="16sp"
-                        android:padding="12dp" />
+                        android:padding="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp" />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    app:boxBackgroundColor="@color/surface_soft"
+                    app:boxStrokeColor="@color/active_button"
+                    app:hintTextColor="@color/text_secondary"
+                    app:startIconDrawable="@drawable/ic_time"
+                    app:startIconTint="@color/text_muted">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/cookingTimeInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/cooking_time_minutes_hint"
+                        android:inputType="number"
+                        android:maxLength="4"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_muted" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:text="@string/difficulty_label"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/addDifficultyChipGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAddDiffEasy"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checked="true"
+                        android:text="@string/difficulty_easy" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAddDiffMedium"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/difficulty_medium" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipAddDiffHard"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/difficulty_hard" />
+                </com.google.android.material.chip.ChipGroup>
+
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Ingredients card -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="@color/surface"
             app:cardCornerRadius="20dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            app:cardElevation="3dp"
+            app:strokeColor="@color/border_light"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -191,66 +262,68 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="12dp">
+                    android:orientation="horizontal">
 
                     <View
                         android:layout_width="4dp"
                         android:layout_height="20dp"
-                        android:background="@color/active_button"
-                        android:layout_marginEnd="10dp" />
+                        android:layout_marginEnd="10dp"
+                        android:background="@color/active_button" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ингредиенты"
+                        android:text="@string/ingredients_label"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Каждый ингредиент с новой строки"
-                    android:textSize="12sp"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/ingredients_helper"
                     android:textColor="@color/text_muted"
-                    android:layout_marginBottom="10dp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:hintTextColor="@color/text_secondary"
+                    app:boxBackgroundColor="@color/surface_soft"
                     app:boxStrokeColor="@color/active_button"
                     app:boxStrokeWidth="1.5dp"
-                    app:boxBackgroundColor="@color/surface_soft"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                    app:hintTextColor="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/ingredientsInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textMultiLine"
-                        android:minLines="5"
                         android:gravity="top"
+                        android:hint="@string/ingredients_example_hint"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="5"
                         android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:hint="Например:&#10;200г муки&#10;2 яйца&#10;100мл молока" />
+                        android:textColorHint="@color/text_muted" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Instructions card -->
-        <androidx.cardview.widget.CardView
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginBottom="20dp"
+            app:cardBackgroundColor="@color/surface"
             app:cardCornerRadius="20dp"
-            app:cardElevation="4dp"
-            app:cardBackgroundColor="@color/surface">
+            app:cardElevation="3dp"
+            app:strokeColor="@color/border_light"
+            app:strokeWidth="1dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -261,55 +334,55 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
+                    android:layout_marginBottom="8dp"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="12dp">
+                    android:orientation="horizontal">
 
                     <View
                         android:layout_width="4dp"
                         android:layout_height="20dp"
-                        android:background="@color/warning"
-                        android:layout_marginEnd="10dp" />
+                        android:layout_marginEnd="10dp"
+                        android:background="@color/warning" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Приготовление"
+                        android:text="@string/instructions_label"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/text_primary" />
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Пошаговое описание процесса"
-                    android:textSize="12sp"
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/instructions_helper"
                     android:textColor="@color/text_muted"
-                    android:layout_marginBottom="10dp" />
+                    android:textSize="12sp" />
 
                 <com.google.android.material.textfield.TextInputLayout
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:hintTextColor="@color/text_secondary"
+                    app:boxBackgroundColor="@color/surface_soft"
                     app:boxStrokeColor="@color/active_button"
                     app:boxStrokeWidth="1.5dp"
-                    app:boxBackgroundColor="@color/surface_soft"
-                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+                    app:hintTextColor="@color/text_secondary">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/instructionsInput"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="textMultiLine"
-                        android:minLines="8"
                         android:gravity="top"
+                        android:hint="@string/instructions_example_hint"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="7"
                         android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:hint="Шаг 1: Разогрейте духовку...&#10;Шаг 2: Смешайте ингредиенты..." />
+                        android:textColorHint="@color/text_muted" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
-        </androidx.cardview.widget.CardView>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Buttons -->
         <LinearLayout
@@ -322,13 +395,13 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/cancelButton"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="1.2"
+                android:layout_height="54dp"
                 android:layout_marginEnd="8dp"
-                android:text="Очистить"
+                android:layout_weight="1"
+                android:text="@string/clear_button"
                 android:textAllCaps="false"
-                android:textSize="16sp"
                 android:textColor="@color/text_primary"
+                android:textSize="15sp"
                 app:backgroundTint="@color/surface_soft"
                 app:cornerRadius="16dp"
                 app:strokeColor="@color/border_medium"
@@ -337,16 +410,16 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
                 android:layout_width="0dp"
-                android:layout_height="56dp"
-                android:layout_weight="2"
+                android:layout_height="54dp"
                 android:layout_marginStart="8dp"
-                android:text="Опубликовать"
+                android:layout_weight="1.8"
+                android:text="@string/publish_button"
                 android:textAllCaps="false"
-                android:textSize="16sp"
                 android:textColor="@color/white"
+                android:textSize="15sp"
                 app:backgroundTint="@color/active_button"
                 app:cornerRadius="16dp" />
         </LinearLayout>
 
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

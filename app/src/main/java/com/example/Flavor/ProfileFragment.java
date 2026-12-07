@@ -11,11 +11,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -24,10 +26,12 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
 import com.bumptech.glide.Glide;
 import com.example.Flavor.Models.Recipe;
 import com.example.Flavor.Models.User;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
@@ -39,11 +43,16 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
+
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * User profile, authentication entry, avatar upload, personal stats, and recipe management.
+ */
 public class ProfileFragment extends Fragment {
 
     private ImageView profileImage;
@@ -51,6 +60,7 @@ public class ProfileFragment extends Fragment {
     private TextView userEmailText;
     private TextView recipesCountText;
     private TextView likesCountText;
+    private TextView foldersCountText;
     private RecyclerView userRecipesRecyclerView;
     private ProgressBar progressBar;
     private TextView emptyText;
@@ -59,30 +69,30 @@ public class ProfileFragment extends Fragment {
     private MaterialButton loginButton;
     private MaterialButton registerButton;
     private MaterialButton logoutButton;
+    private ImageButton settingsButton;
     private View profileInfoContainer;
     private View authButtonsContainer;
     private LinearLayout rootElement;
-
-    private AutoCompleteTextView editCategory;
-    private String[] categories = {"Все", "Завтрак", "Обед", "Ужин", "Перекус"};
-    private String selectedCategory;
 
     private FirebaseAuth auth;
     private DatabaseReference usersRef;
     private DatabaseReference recipesRef;
     private DatabaseReference savedRef;
+    private DatabaseReference foldersRef;
     private StorageReference storageRef;
     private FirebaseUser currentUser;
 
+    private ValueEventListener userRecipesListener;
+    private String listeningRecipesUid;
+
     private RecipeAdapter userRecipesAdapter;
-    private List<Recipe> userRecipesList = new ArrayList<>();
+    private final List<Recipe> userRecipesList = new ArrayList<>();
 
     private ActivityResultLauncher<Intent> imagePickerLauncher;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Register image picker
         imagePickerLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -91,11 +101,10 @@ public class ProfileFragment extends Fragment {
                         uploadProfilePhoto(imageUri);
                     }
                 });
-
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_profile, container, false);
 
@@ -104,6 +113,7 @@ public class ProfileFragment extends Fragment {
         userEmailText = view.findViewById(R.id.user_email);
         recipesCountText = view.findViewById(R.id.recipes_count);
         likesCountText = view.findViewById(R.id.likes_count);
+        foldersCountText = view.findViewById(R.id.folders_count);
         userRecipesRecyclerView = view.findViewById(R.id.user_recipes_recycler);
         progressBar = view.findViewById(R.id.progressBar);
         emptyText = view.findViewById(R.id.emptyText);
@@ -112,38 +122,74 @@ public class ProfileFragment extends Fragment {
         loginButton = view.findViewById(R.id.login_button);
         registerButton = view.findViewById(R.id.register_button);
         logoutButton = view.findViewById(R.id.logout_button);
+        settingsButton = view.findViewById(R.id.profileSettingsButton);
         profileInfoContainer = view.findViewById(R.id.profile_info_container);
         rootElement = view.findViewById(R.id.root_element);
         authButtonsContainer = view.findViewById(R.id.auth_buttons_container);
 
         auth = FirebaseAuth.getInstance();
-        usersRef = FirebaseDatabase.getInstance().getReference("Users");
-        recipesRef = FirebaseDatabase.getInstance().getReference("Recipes");
-        savedRef = FirebaseDatabase.getInstance().getReference("SavedRecipes");
+        FirebaseDatabase db = FirebaseDatabase.getInstance();
+        usersRef = db.getReference("Users");
+        recipesRef = db.getReference("Recipes");
+        savedRef = db.getReference("SavedRecipes");
+        foldersRef = db.getReference("UserFolders");
         storageRef = FirebaseStorage.getInstance().getReference("profile_photos");
 
-
         userRecipesRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-        userRecipesAdapter = new RecipeAdapter(userRecipesList,
-                recipe -> showEditRecipeDialog(recipe),
+        userRecipesAdapter = new RecipeAdapter(
+                userRecipesList,
+                this::showEditRecipeDialog,
                 (recipe, position, isLiked) -> {
                     if (currentUser != null) updateRecipeLike(recipe, position, isLiked);
-                }
+                },
+                (recipe, position) -> FolderManager.showSaveToFolderSheet(requireContext(), recipe, null)
         );
         userRecipesRecyclerView.setAdapter(userRecipesAdapter);
 
-        // Tap avatar to change photo
         profileImage.setOnClickListener(v -> {
             if (currentUser != null) pickImage();
         });
-
+        settingsButton.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openSettings();
+            }
+        });
         loginButton.setOnClickListener(v -> showLoginWindow());
         registerButton.setOnClickListener(v -> showRegisterWindow());
         logoutButton.setOnClickListener(v -> logout());
 
         checkAuthState();
-
         return view;
+    }
+
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && isAdded()) {
+            checkAuthState();
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (isAdded()) {
+            checkAuthState();
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        detachUserRecipesListener();
+    }
+
+    private void detachUserRecipesListener() {
+        if (userRecipesListener != null && listeningRecipesUid != null) {
+            recipesRef.orderByChild("userId").equalTo(listeningRecipesUid).removeEventListener(userRecipesListener);
+        }
+        userRecipesListener = null;
+        listeningRecipesUid = null;
     }
 
     private void checkAuthState() {
@@ -152,8 +198,9 @@ public class ProfileFragment extends Fragment {
             showProfileContent(true);
             loadUserData();
             loadUserRecipes();
-            loadUserLikesCount();
+            loadUserStatsCounts();
         } else {
+            detachUserRecipesListener();
             showProfileContent(false);
         }
     }
@@ -163,16 +210,13 @@ public class ProfileFragment extends Fragment {
             authButtonsContainer.setVisibility(View.GONE);
             profileInfoContainer.setVisibility(View.VISIBLE);
             userRecipesRecyclerView.setVisibility(View.VISIBLE);
-            loginButton.setVisibility(View.GONE);
-            registerButton.setVisibility(View.GONE);
             logoutButton.setVisibility(View.VISIBLE);
         } else {
             authButtonsContainer.setVisibility(View.VISIBLE);
             profileInfoContainer.setVisibility(View.GONE);
             userRecipesRecyclerView.setVisibility(View.GONE);
             myRecipesTitle.setVisibility(View.GONE);
-            loginButton.setVisibility(View.VISIBLE);
-            registerButton.setVisibility(View.VISIBLE);
+            emptyText.setVisibility(View.GONE);
             logoutButton.setVisibility(View.GONE);
         }
     }
@@ -185,184 +229,245 @@ public class ProfileFragment extends Fragment {
         usersRef.child(userId).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (!isAdded() || getContext() == null) return;
                 String nickname = snapshot.child("nickname").getValue(String.class);
-                userNameText.setText(!TextUtils.isEmpty(nickname) ? nickname : "Пользователь");
+                userNameText.setText(!TextUtils.isEmpty(nickname) ? nickname : getString(R.string.default_user));
 
-                // Load avatar
                 String photoUrl = snapshot.child("photoUrl").getValue(String.class);
-                if (!TextUtils.isEmpty(photoUrl) && getContext() != null) {
-                    Glide.with(getContext()).load(photoUrl).circleCrop()
+                if (!TextUtils.isEmpty(photoUrl)) {
+                    Glide.with(requireContext().getApplicationContext()).load(photoUrl).circleCrop()
                             .placeholder(R.drawable.profile_icon).into(profileImage);
+                } else {
+                    profileImage.setImageResource(R.drawable.profile_icon);
                 }
             }
+
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                userNameText.setText("Пользователь");
+                if (isAdded()) userNameText.setText(R.string.default_user);
             }
         });
     }
 
     private void loadUserRecipes() {
         if (currentUser == null) return;
-        showLoading(true);
         String userId = currentUser.getUid();
+        if (userId.equals(listeningRecipesUid) && userRecipesListener != null) {
+            return;
+        }
+        detachUserRecipesListener();
+        listeningRecipesUid = userId;
+        showLoading(true);
 
-        recipesRef.orderByChild("userId").equalTo(userId)
-                .addValueEventListener(new ValueEventListener() {
-                    @Override
-                    public void onDataChange(@NonNull DataSnapshot snapshot) {
-                        userRecipesList.clear();
-                        for (DataSnapshot ds : snapshot.getChildren()) {
-                            Map<String, Object> map = (Map<String, Object>) ds.getValue();
-                            if (map != null) {
-                                Recipe recipe = new Recipe(map);
-                                recipe.setId(ds.getKey());
-                                recipe.setSaved(false);
-                                userRecipesList.add(0, recipe);
-                            }
-                        }
-
-                        recipesCountText.setText(String.valueOf(userRecipesList.size()));
-                        userRecipesAdapter.updateRecipes(userRecipesList);
-                        showLoading(false);
-
-                        if (userRecipesList.isEmpty()) {
-                            myRecipesTitle.setVisibility(View.VISIBLE);
-                            emptyText.setText("У вас пока нет рецептов\nДобавьте первый рецепт!");
-                            showEmpty(true);
-                        } else {
-                            myRecipesTitle.setVisibility(View.VISIBLE);
-                            showEmpty(false);
-                        }
-                    }
-
-                    @Override
-                    public void onCancelled(@NonNull DatabaseError error) {
-                        showLoading(false);
-                        showEmpty(true);
-                        emptyText.setText("Ошибка загрузки");
-                    }
-                });
-    }
-
-    private void loadUserLikesCount() {
-        if (currentUser == null) return;
-        savedRef.child(currentUser.getUid()).addListenerForSingleValueEvent(new ValueEventListener() {
+        userRecipesListener = new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                likesCountText.setText(String.valueOf(snapshot.getChildrenCount()));
+                if (!isAdded()) return;
+                userRecipesList.clear();
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> map = (Map<String, Object>) ds.getValue();
+                    if (map != null) {
+                        Recipe recipe = new Recipe(map);
+                        recipe.setId(ds.getKey());
+                        userRecipesList.add(recipe);
+                    }
+                }
+                Collections.sort(userRecipesList, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+
+                recipesCountText.setText(String.valueOf(userRecipesList.size()));
+                userRecipesAdapter.updateRecipes(userRecipesList);
+                showLoading(false);
+
+                myRecipesTitle.setVisibility(View.VISIBLE);
+                if (userRecipesList.isEmpty()) {
+                    emptyText.setText(R.string.profile_empty_recipes);
+                    showEmpty(true);
+                } else {
+                    showEmpty(false);
+                }
             }
+
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                likesCountText.setText("0");
+                if (!isAdded()) return;
+                showLoading(false);
+                showEmpty(true);
+                emptyText.setText(getString(R.string.load_error, error.getMessage()));
+            }
+        };
+        recipesRef.orderByChild("userId").equalTo(userId).addValueEventListener(userRecipesListener);
+    }
+
+    private void loadUserStatsCounts() {
+        if (currentUser == null) return;
+        String uid = currentUser.getUid();
+
+        savedRef.child(uid).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (isAdded()) {
+                    likesCountText.setText(String.valueOf(snapshot.getChildrenCount()));
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                if (isAdded()) likesCountText.setText("0");
+            }
+        });
+
+        foldersRef.child(uid).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (isAdded()) {
+                    foldersCountText.setText(String.valueOf(snapshot.getChildrenCount()));
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                if (isAdded()) foldersCountText.setText("0");
             }
         });
     }
 
     private void updateRecipeLike(Recipe recipe, int position, boolean isLiked) {
         if (currentUser == null) return;
-        String userId = currentUser.getUid();
-        if (isLiked) {
-            savedRef.child(userId).child(recipe.getId()).setValue(true)
-                    .addOnSuccessListener(v -> loadUserLikesCount())
-                    .addOnFailureListener(e -> userRecipesAdapter.updateLikeStatus(position, false));
-        } else {
-            savedRef.child(userId).child(recipe.getId()).removeValue()
-                    .addOnSuccessListener(v -> loadUserLikesCount())
-                    .addOnFailureListener(e -> userRecipesAdapter.updateLikeStatus(position, true));
-        }
+        FolderManager.toggleSaveRecipe(requireContext(), recipe, isLiked, new FolderManager.OnSaveResultListener() {
+            @Override
+            public void onComplete(boolean isSaved) {
+                if (isAdded()) loadUserStatsCounts();
+            }
+
+            @Override
+            public void onFailure(String message) {
+                if (!isAdded()) return;
+                Toast.makeText(getContext(), message, Toast.LENGTH_SHORT).show();
+                userRecipesAdapter.updateLikeStatus(position, !isLiked);
+            }
+        });
     }
 
     private void showEditRecipeDialog(Recipe recipe) {
-        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
-        LayoutInflater inflater = LayoutInflater.from(getContext());
-        View dialogView = inflater.inflate(R.layout.fragment_edit_recipe, null);
-        builder.setView(dialogView);
+        View dialogView = LayoutInflater.from(requireContext()).inflate(R.layout.fragment_edit_recipe, null);
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setView(dialogView)
+                .create();
 
         TextInputEditText editTitle = dialogView.findViewById(R.id.editTitle);
         TextInputEditText editDescription = dialogView.findViewById(R.id.editDescription);
+        AutoCompleteTextView editCategory = dialogView.findViewById(R.id.editCategory);
+        TextInputEditText editCookingTime = dialogView.findViewById(R.id.editCookingTime);
+        ChipGroup editDifficultyGroup = dialogView.findViewById(R.id.editDifficultyChipGroup);
         TextInputEditText editIngredients = dialogView.findViewById(R.id.editIngredients);
         TextInputEditText editInstructions = dialogView.findViewById(R.id.editInstructions);
-        AutoCompleteTextView editCategory = dialogView.findViewById(R.id.editCategory);
         MaterialButton saveEditButton = dialogView.findViewById(R.id.saveEditButton);
         MaterialButton deleteButton = dialogView.findViewById(R.id.deleteButton);
 
         editTitle.setText(recipe.getTitle());
         editDescription.setText(recipe.getDescription());
+        if (recipe.getCookingTimeMinutes() > 0) {
+            editCookingTime.setText(String.valueOf(recipe.getCookingTimeMinutes()));
+        }
         editIngredients.setText(recipe.getIngredients());
         editInstructions.setText(recipe.getInstructions());
 
-        // Настройка выбора категории
-        String[] categories = {"Все", "Завтрак", "Обед", "Ужин", "Перекус"};
+        String diff = recipe.getDifficulty();
+        if ("medium".equals(diff)) editDifficultyGroup.check(R.id.chipEditDiffMedium);
+        else if ("hard".equals(diff)) editDifficultyGroup.check(R.id.chipEditDiffHard);
+        else editDifficultyGroup.check(R.id.chipEditDiffEasy);
+
+        String[] categoryIds = CategoryHelper.getSelectableCategoryIds();
+        String[] displayNames = new String[categoryIds.length];
+        String currentCatId = CategoryHelper.normalize(recipe.getCategoryId());
+        int matchIdx = categoryIds.length - 1;
+        for (int i = 0; i < categoryIds.length; i++) {
+            displayNames[i] = CategoryHelper.getDisplayName(requireContext(), categoryIds[i]);
+            if (categoryIds[i].equals(currentCatId)) {
+                matchIdx = i;
+            }
+        }
+        final String[] selectedCategoryId = {categoryIds[matchIdx]};
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
-                getContext(),
+                requireContext(),
                 android.R.layout.simple_dropdown_item_1line,
-                categories
+                displayNames
         );
         editCategory.setAdapter(categoryAdapter);
+        editCategory.setText(displayNames[matchIdx], false);
+        editCategory.setOnItemClickListener((parent, v, position, id) ->
+                selectedCategoryId[0] = categoryIds[position]);
 
-        String currentCategory = recipe.getCategoryId();
-        if (currentCategory == null || currentCategory.isEmpty()) {
-            currentCategory = "Все";
-        }
-        editCategory.setText(currentCategory, false);
-
-        final String[] selectedCategory = {currentCategory};
-        editCategory.setOnItemClickListener((parent, view, position, id) -> {
-            selectedCategory[0] = categories[position];
-        });
-
-        AlertDialog dialog = builder.create();
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
         }
         dialog.show();
+        WindowInsetsHelper.configureDialogForKeyboard(dialog);
 
         saveEditButton.setOnClickListener(v -> {
-            String title = editTitle.getText().toString().trim();
-            String description = editDescription.getText().toString().trim();
-            String ingredients = editIngredients.getText().toString().trim();
-            String instructions = editInstructions.getText().toString().trim();
+            String title = textOf(editTitle);
+            String description = textOf(editDescription);
+            String ingredients = textOf(editIngredients);
+            String instructions = textOf(editInstructions);
+            String timeStr = textOf(editCookingTime);
 
-            if (TextUtils.isEmpty(title)) { editTitle.setError("Введите название"); return; }
-            if (TextUtils.isEmpty(description)) { editDescription.setError("Введите описание"); return; }
-            if (TextUtils.isEmpty(ingredients)) { editIngredients.setError("Введите ингредиенты"); return; }
-            if (TextUtils.isEmpty(instructions)) { editInstructions.setError("Введите инструкцию"); return; }
+            if (title.isEmpty()) { editTitle.setError(getString(R.string.err_enter_title)); return; }
+            if (description.isEmpty()) { editDescription.setError(getString(R.string.err_enter_desc)); return; }
+            if (ingredients.isEmpty()) { editIngredients.setError(getString(R.string.err_enter_ingredients)); return; }
+            if (instructions.isEmpty()) { editInstructions.setError(getString(R.string.err_enter_instructions)); return; }
+
+            int timeMinutes = 0;
+            if (!timeStr.isEmpty()) {
+                try {
+                    timeMinutes = Integer.parseInt(timeStr);
+                } catch (NumberFormatException ignored) {}
+            }
+
+            int diffChipId = editDifficultyGroup.getCheckedChipId();
+            String selectedDiff = "easy";
+            if (diffChipId == R.id.chipEditDiffMedium) selectedDiff = "medium";
+            else if (diffChipId == R.id.chipEditDiffHard) selectedDiff = "hard";
 
             Map<String, Object> updates = new HashMap<>();
             updates.put("title", title);
             updates.put("description", description);
             updates.put("ingredients", ingredients);
             updates.put("instructions", instructions);
-            updates.put("categoryId", selectedCategory[0]);
+            updates.put("categoryId", selectedCategoryId[0]);
+            updates.put("cookingTimeMinutes", timeMinutes);
+            updates.put("difficulty", selectedDiff);
 
             recipesRef.child(recipe.getId()).updateChildren(updates)
                     .addOnSuccessListener(aVoid -> {
-                        Toast.makeText(getContext(), "Рецепт обновлён!", Toast.LENGTH_SHORT).show();
+                        if (!isAdded()) return;
+                        Toast.makeText(getContext(), R.string.recipe_updated, Toast.LENGTH_SHORT).show();
                         dialog.dismiss();
                     })
                     .addOnFailureListener(e -> {
-                        Toast.makeText(getContext(), "Ошибка: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        if (isAdded()) {
+                            Toast.makeText(getContext(), getString(R.string.error_fmt, e.getMessage()), Toast.LENGTH_SHORT).show();
+                        }
                     });
         });
 
-        deleteButton.setOnClickListener(v -> {
-            new AlertDialog.Builder(getContext())
-                    .setTitle("Удалить рецепт?")
-                    .setMessage("Вы уверены, что хотите удалить «" + recipe.getTitle() + "»?")
-                    .setPositiveButton("Удалить", (d, which) -> {
+        deleteButton.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.delete_recipe_title)
+                .setMessage(getString(R.string.delete_recipe_confirm, recipe.getTitle()))
+                .setPositiveButton(R.string.delete_button, (d, which) ->
                         recipesRef.child(recipe.getId()).removeValue()
                                 .addOnSuccessListener(aVoid -> {
-                                    Toast.makeText(getContext(), "Рецепт удалён", Toast.LENGTH_SHORT).show();
+                                    if (!isAdded()) return;
+                                    Toast.makeText(getContext(), R.string.recipe_deleted, Toast.LENGTH_SHORT).show();
                                     dialog.dismiss();
                                 })
                                 .addOnFailureListener(e -> {
-                                    Toast.makeText(getContext(), "Ошибка", Toast.LENGTH_SHORT).show();
-                                });
-                    })
-                    .setNegativeButton("Отмена", null)
-                    .show();
-        });
+                                    if (isAdded()) {
+                                        Toast.makeText(getContext(), R.string.generic_error, Toast.LENGTH_SHORT).show();
+                                    }
+                                }))
+                .setNegativeButton(R.string.cancel, null)
+                .show());
     }
 
     private void pickImage() {
@@ -374,37 +479,35 @@ public class ProfileFragment extends Fragment {
     private void uploadProfilePhoto(Uri imageUri) {
         if (currentUser == null || imageUri == null) return;
 
-        Toast.makeText(getContext(), "Загрузка фото...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(), R.string.uploading_photo, Toast.LENGTH_SHORT).show();
         StorageReference photoRef = storageRef.child(currentUser.getUid() + ".jpg");
 
         photoRef.putFile(imageUri)
-                .addOnSuccessListener(taskSnapshot -> {
-                    photoRef.getDownloadUrl().addOnSuccessListener(uri -> {
-                        String photoUrl = uri.toString();
-                        // Save URL to Realtime DB
-                        usersRef.child(currentUser.getUid()).child("photoUrl").setValue(photoUrl)
-                                .addOnSuccessListener(aVoid -> {
-                                    if (getContext() != null) {
-                                        Glide.with(getContext()).load(photoUrl).circleCrop()
-                                                .placeholder(R.drawable.profile_icon).into(profileImage);
-                                        Toast.makeText(getContext(), "Фото обновлено!", Toast.LENGTH_SHORT).show();
-                                    }
-                                });
-                    });
-                })
+                .addOnSuccessListener(taskSnapshot -> photoRef.getDownloadUrl().addOnSuccessListener(uri -> {
+                    String photoUrl = uri.toString();
+                    usersRef.child(currentUser.getUid()).child("photoUrl").setValue(photoUrl)
+                            .addOnSuccessListener(aVoid -> {
+                                if (!isAdded() || getContext() == null) return;
+                                Glide.with(requireContext().getApplicationContext()).load(photoUrl).circleCrop()
+                                        .placeholder(R.drawable.profile_icon).into(profileImage);
+                                Toast.makeText(getContext(), R.string.photo_updated, Toast.LENGTH_SHORT).show();
+                            });
+                }))
                 .addOnFailureListener(e -> {
-                    Toast.makeText(getContext(), "Ошибка загрузки фото: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    if (isAdded()) {
+                        Toast.makeText(getContext(), getString(R.string.photo_upload_error, e.getMessage()), Toast.LENGTH_SHORT).show();
+                    }
                 });
     }
 
     private void logout() {
         auth.signOut();
         currentUser = null;
+        detachUserRecipesListener();
         showProfileContent(false);
         userRecipesList.clear();
-        emptyText.setText("");
         userRecipesAdapter.updateRecipes(userRecipesList);
-        Toast.makeText(getContext(), "Вы вышли из аккаунта", Toast.LENGTH_SHORT).show();
+        Toast.makeText(getContext(), R.string.logged_out, Toast.LENGTH_SHORT).show();
     }
 
     private void showLoading(boolean isLoading) {
@@ -417,97 +520,131 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showRegisterWindow() {
-        AlertDialog.Builder dialog = new AlertDialog.Builder(getContext());
-        LayoutInflater inflater = LayoutInflater.from(getContext());
-        View fragment_register = inflater.inflate(R.layout.fragment_register, null);
-        dialog.setView(fragment_register);
+        View fragmentRegister = LayoutInflater.from(requireContext()).inflate(R.layout.fragment_register, null);
+        AlertDialog alertDialog = new AlertDialog.Builder(requireContext())
+                .setView(fragmentRegister)
+                .create();
 
-        TextInputEditText nickname = fragment_register.findViewById(R.id.nickname);
-        TextInputEditText email = fragment_register.findViewById(R.id.email);
-        TextInputEditText password = fragment_register.findViewById(R.id.password);
-        TextInputEditText confirm_password = fragment_register.findViewById(R.id.confirm_password);
-        MaterialButton register_confirm = fragment_register.findViewById(R.id.register_confirm);
-        MaterialButton dismiss_reg = fragment_register.findViewById(R.id.dismiss_reg);
-        TextView changeToLogin = fragment_register.findViewById(R.id.yes_account);
+        TextInputEditText nickname = fragmentRegister.findViewById(R.id.nickname);
+        TextInputEditText email = fragmentRegister.findViewById(R.id.email);
+        TextInputEditText password = fragmentRegister.findViewById(R.id.password);
+        TextInputEditText confirmPassword = fragmentRegister.findViewById(R.id.confirm_password);
+        MaterialButton registerConfirm = fragmentRegister.findViewById(R.id.register_confirm);
+        MaterialButton dismissReg = fragmentRegister.findViewById(R.id.dismiss_reg);
+        TextView changeToLogin = fragmentRegister.findViewById(R.id.yes_account);
 
-        AlertDialog alertDialog = dialog.create();
-        alertDialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        if (alertDialog.getWindow() != null) {
+            alertDialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
         alertDialog.show();
+        WindowInsetsHelper.configureDialogForKeyboard(alertDialog);
 
-        changeToLogin.setOnClickListener(v ->{
+        changeToLogin.setOnClickListener(v -> {
             alertDialog.dismiss();
             showLoginWindow();
         });
 
-        register_confirm.setOnClickListener(v -> {
-            if (TextUtils.isEmpty(nickname.getText().toString())) {
-                Snackbar.make(rootElement, "Введите никнейм", Snackbar.LENGTH_SHORT).show(); return;
+        registerConfirm.setOnClickListener(v -> {
+            String nickStr = textOf(nickname);
+            String emailStr = textOf(email);
+            String passStr = textOf(password);
+            String confirmStr = textOf(confirmPassword);
+
+            if (nickStr.isEmpty()) {
+                Snackbar.make(rootElement, R.string.err_enter_nickname, Snackbar.LENGTH_SHORT).show();
+                return;
             }
-            if (TextUtils.isEmpty(email.getText().toString())) {
-                Snackbar.make(rootElement, "Введите почту", Snackbar.LENGTH_SHORT).show(); return;
+            if (emailStr.isEmpty()) {
+                Snackbar.make(rootElement, R.string.err_enter_email, Snackbar.LENGTH_SHORT).show();
+                return;
             }
-            if (password.getText().toString().length() < 6) {
-                Snackbar.make(rootElement, "Пароль не менее 6 символов", Snackbar.LENGTH_SHORT).show(); return;
+            if (passStr.length() < 6) {
+                Snackbar.make(rootElement, R.string.err_password_length, Snackbar.LENGTH_SHORT).show();
+                return;
             }
-            if (!confirm_password.getText().toString().equals(password.getText().toString())) {
-                Snackbar.make(rootElement, "Пароли не совпадают", Snackbar.LENGTH_SHORT).show(); return;
+            if (!confirmStr.equals(passStr)) {
+                Snackbar.make(rootElement, R.string.err_password_mismatch, Snackbar.LENGTH_SHORT).show();
+                return;
             }
 
-            auth.createUserWithEmailAndPassword(email.getText().toString(), password.getText().toString())
+            auth.createUserWithEmailAndPassword(emailStr, passStr)
                     .addOnSuccessListener(authResult -> {
                         User user = new User();
-                        user.setNickname(nickname.getText().toString());
-                        user.setEmail(email.getText().toString());
-                        usersRef.child(FirebaseAuth.getInstance().getCurrentUser().getUid())
-                                .setValue(user)
-                                .addOnSuccessListener(aVoid -> {
-                                    Snackbar.make(rootElement, "Пользователь добавлен!", Snackbar.LENGTH_SHORT).show();
-                                    alertDialog.dismiss();
-                                    checkAuthState();
-                                });
+                        user.setNickname(nickStr);
+                        user.setEmail(emailStr);
+                        FirebaseUser newUser = auth.getCurrentUser();
+                        if (newUser != null) {
+                            usersRef.child(newUser.getUid()).setValue(user)
+                                    .addOnSuccessListener(aVoid -> {
+                                        if (!isAdded()) return;
+                                        Snackbar.make(rootElement, R.string.account_created, Snackbar.LENGTH_SHORT).show();
+                                        alertDialog.dismiss();
+                                        checkAuthState();
+                                    });
+                        }
                     })
-                    .addOnFailureListener(e -> Snackbar.make(rootElement, "Ошибка: " + e.getMessage(), Snackbar.LENGTH_SHORT).show());
+                    .addOnFailureListener(e -> {
+                        if (isAdded()) {
+                            Snackbar.make(rootElement, getString(R.string.error_fmt, e.getMessage()), Snackbar.LENGTH_SHORT).show();
+                        }
+                    });
         });
 
-        dismiss_reg.setOnClickListener(v -> alertDialog.dismiss());
+        dismissReg.setOnClickListener(v -> alertDialog.dismiss());
     }
+
     private void showLoginWindow() {
-        AlertDialog.Builder dialog = new AlertDialog.Builder(getContext());
-        LayoutInflater inflater = LayoutInflater.from(getContext());
-        View fragment_signin = inflater.inflate(R.layout.fragment_signin, null);
-        dialog.setView(fragment_signin);
+        View fragmentSignin = LayoutInflater.from(requireContext()).inflate(R.layout.fragment_signin, null);
+        AlertDialog alertDialog = new AlertDialog.Builder(requireContext())
+                .setView(fragmentSignin)
+                .create();
 
-        TextInputEditText email = fragment_signin.findViewById(R.id.email);
-        TextInputEditText password = fragment_signin.findViewById(R.id.password);
-        MaterialButton login_confirm = fragment_signin.findViewById(R.id.login_confirm);
-        MaterialButton dismiss_sign = fragment_signin.findViewById(R.id.dismiss_sign);
-        TextView changeToRegister = fragment_signin.findViewById(R.id.no_account);
+        TextInputEditText email = fragmentSignin.findViewById(R.id.email);
+        TextInputEditText password = fragmentSignin.findViewById(R.id.password);
+        MaterialButton loginConfirm = fragmentSignin.findViewById(R.id.login_confirm);
+        MaterialButton dismissSign = fragmentSignin.findViewById(R.id.dismiss_sign);
+        TextView changeToRegister = fragmentSignin.findViewById(R.id.no_account);
 
-        AlertDialog alertDialog = dialog.create();
-        alertDialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        if (alertDialog.getWindow() != null) {
+            alertDialog.getWindow().setBackgroundDrawable(new ColorDrawable(android.graphics.Color.TRANSPARENT));
+        }
         alertDialog.show();
+        WindowInsetsHelper.configureDialogForKeyboard(alertDialog);
 
         changeToRegister.setOnClickListener(v -> {
             alertDialog.dismiss();
             showRegisterWindow();
         });
 
-        login_confirm.setOnClickListener(v -> {
-            if (TextUtils.isEmpty(email.getText().toString())) {
-                Snackbar.make(rootElement, "Введите почту", Snackbar.LENGTH_SHORT).show(); return;
+        loginConfirm.setOnClickListener(v -> {
+            String emailStr = textOf(email);
+            String passStr = textOf(password);
+            if (emailStr.isEmpty()) {
+                Snackbar.make(rootElement, R.string.err_enter_email, Snackbar.LENGTH_SHORT).show();
+                return;
             }
-            if (TextUtils.isEmpty(password.getText().toString())) {
-                Snackbar.make(rootElement, "Введите пароль", Snackbar.LENGTH_SHORT).show(); return;
+            if (passStr.isEmpty()) {
+                Snackbar.make(rootElement, R.string.err_enter_password, Snackbar.LENGTH_SHORT).show();
+                return;
             }
-            auth.signInWithEmailAndPassword(email.getText().toString(), password.getText().toString())
+            auth.signInWithEmailAndPassword(emailStr, passStr)
                     .addOnSuccessListener(authResult -> {
-                        Snackbar.make(rootElement, "Вход выполнен!", Snackbar.LENGTH_SHORT).show();
+                        if (!isAdded()) return;
+                        Snackbar.make(rootElement, R.string.signed_in, Snackbar.LENGTH_SHORT).show();
                         alertDialog.dismiss();
                         checkAuthState();
                     })
-                    .addOnFailureListener(e -> Snackbar.make(rootElement, "Ошибка: " + e.getMessage(), Snackbar.LENGTH_SHORT).show());
+                    .addOnFailureListener(e -> {
+                        if (isAdded()) {
+                            Snackbar.make(rootElement, getString(R.string.error_fmt, e.getMessage()), Snackbar.LENGTH_SHORT).show();
+                        }
+                    });
         });
 
-        dismiss_sign.setOnClickListener(v -> alertDialog.dismiss());
+        dismissSign.setOnClickListener(v -> alertDialog.dismiss());
+    }
+
+    private static String textOf(TextInputEditText editText) {
+        return editText.getText() != null ? editText.getText().toString().trim() : "";
     }
 }
